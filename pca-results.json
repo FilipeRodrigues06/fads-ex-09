@@ -1,0 +1,119 @@
+{
+  "before": 2858,
+  "removed": 286,
+  "retained": 2572,
+  "variance_before": 0.7154918085975025,
+  "variance_after": 0.6532348634158462,
+  "pc90": 7,
+  "kmeans": {
+    "0": 1116,
+    "1": 202,
+    "2": 399,
+    "3": 855
+  },
+  "ward": {
+    "0": 1491,
+    "1": 409,
+    "2": 588,
+    "3": 84
+  },
+  "ari": 0.3865508369631086,
+  "experiments": [
+    {
+      "contamination": 0.05,
+      "rows": 2715,
+      "space": "PCA 2",
+      "method": "K-means",
+      "variance": 0.6622017970462819,
+      "silhouette": 0.462813205047241
+    },
+    {
+      "contamination": 0.05,
+      "rows": 2715,
+      "space": "PCA 2",
+      "method": "Ward",
+      "variance": 0.6622017970462819,
+      "silhouette": 0.3839166500457414
+    },
+    {
+      "contamination": 0.05,
+      "rows": 2715,
+      "space": "PCA 3",
+      "method": "K-means",
+      "variance": 0.7491024928530203,
+      "silhouette": 0.4010049957518794
+    },
+    {
+      "contamination": 0.05,
+      "rows": 2715,
+      "space": "PCA 3",
+      "method": "Ward",
+      "variance": 0.7491024928530203,
+      "silhouette": 0.34758381512397557
+    },
+    {
+      "contamination": 0.05,
+      "rows": 2715,
+      "space": "Full",
+      "method": "K-means",
+      "variance": 1.0,
+      "silhouette": 0.28537273990031164
+    },
+    {
+      "contamination": 0.05,
+      "rows": 2715,
+      "space": "Full",
+      "method": "Ward",
+      "variance": 1.0,
+      "silhouette": 0.24524970315458114
+    },
+    {
+      "contamination": 0.1,
+      "rows": 2572,
+      "space": "PCA 2",
+      "method": "K-means",
+      "variance": 0.6532348634158462,
+      "silhouette": 0.4596522801589853
+    },
+    {
+      "contamination": 0.1,
+      "rows": 2572,
+      "space": "PCA 2",
+      "method": "Ward",
+      "variance": 0.6532348634158462,
+      "silhouette": 0.32701621288644545
+    },
+    {
+      "contamination": 0.1,
+      "rows": 2572,
+      "space": "PCA 3",
+      "method": "K-means",
+      "variance": 0.7406303722846632,
+      "silhouette": 0.3909092525467673
+    },
+    {
+      "contamination": 0.1,
+      "rows": 2572,
+      "space": "PCA 3",
+      "method": "Ward",
+      "variance": 0.7406303722846632,
+      "silhouette": 0.3726729056535443
+    },
+    {
+      "contamination": 0.1,
+      "rows": 2572,
+      "space": "Full",
+      "method": "K-means",
+      "variance": 1.0,
+      "silhouette": 0.2688817746586548
+    },
+    {
+      "contamination": 0.1,
+      "rows": 2572,
+      "space": "Full",
+      "method": "Ward",
+      "variance": 1.0,
+      "silhouette": 0.23747191101766132
+    }
+  ]
+}
