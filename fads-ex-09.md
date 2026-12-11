@@ -1,81 +1,74 @@
 # FADS – Exercise 9: Unsupervised Learning
 
-**Filipe Rodrigues**
+Filipe Rodrigues
 
 ## 1. Cluster analysis
 
-The data come from the 2019 Portuguese Agricultural Census and are organised by parish. The dataset has 3,068 observations and 16 columns: three geographical identifiers and 13 numerical variables related to education, labour and agricultural production. As suggested in the exercise, the analysis only includes mainland Portugal (2,858 parishes), since the agricultural context in Madeira and the Azores is different. There are no missing values.
+The data are from the Portuguese Agricultural Census of 2019. There are 3,068 parishes and 16 columns, of which 13 are numerical variables. These describe education, labour and agricultural production. Following the exercise, only the 2,858 mainland parishes were included in the cluster analysis. No missing values were found.
 
-The histograms, scatterplots and boxplots show that some variables have very different distributions and contain extreme values. For example, agricultural production value is expressed in euros and has much larger numerical values than several other variables. This can affect clustering based on Euclidean distance. StandardScaler subtracts the mean and divides by the standard deviation of each variable to reduce the effect of these differences in scale.
+The plots show that the variables have different distributions and some extreme values. Production value, for example, is measured in euros and can have a large influence on distance calculations. Standardisation helps reduce this problem.
 
-### K-means and hierarchical clustering
+### K-means and Ward
 
-The first part follows the lecturer's example: K-means with five clusters using the original data and Ward's hierarchical clustering with four clusters using standardised data.
+The original example uses five clusters for K-means (without standardisation) and four for Ward (with standardisation).
 
-- Unscaled K-means (k = 5), cluster sizes: 0: 2,431, 1: 25, 2: 303, 3: 4, 4: 95.
-- Standardised Ward (k = 4), cluster sizes: 0: 685, 1: 2,134, 2: 1, 3: 38.
+| Method | Number of parishes per cluster (in label order) |
+|---|---|
+| K-means (5 clusters) | 2,431; 25; 303; 4; 95 |
+| Ward (4 clusters) | 685; 2,134; 1; 38 |
 
-In the K-means solution, one cluster contains 2,431 parishes while the smallest has only four. This may be related to the influence of production value on the calculation of distances. The Ward solution also includes a cluster with only one parish. It would be interesting to look at the characteristics of that parish before deciding whether it should be excluded.
+The groups are quite uneven. In particular, Ward separates one parish from all the others. This does not necessarily mean that the parish should be removed. Its agricultural characteristics may simply be different.
 
-Both methods were then tested using the same standardised data, with four, five and six clusters.
+To compare the methods using the same standardised data, three values of k were tested:
 
-| Method | k | Silhouette | Smallest cluster | Largest cluster |
-|---|---:|---:|---:|---:|
-| K-means | 4 | 0.409 | 1 | 1,928 |
-| Ward | 4 | 0.446 | 1 | 2,134 |
-| K-means | 5 | 0.291 | 1 | 1,343 |
-| Ward | 5 | 0.436 | 1 | 2,134 |
-| K-means | 6 | 0.298 | 1 | 1,333 |
-| Ward | 6 | 0.211 | 1 | 1,211 |
+| k | K-means silhouette | Ward silhouette | K-means min/max size | Ward min/max size |
+|---:|---:|---:|---:|---:|
+| 4 | 0.409 | 0.446 | 1 / 1,928 | 1 / 2,134 |
+| 5 | 0.291 | 0.436 | 1 / 1,343 | 1 / 2,134 |
+| 6 | 0.298 | 0.211 | 1 / 1,333 | 1 / 1,211 |
 
-Ward with four clusters has the highest silhouette score (0.446) among the solutions tested. For four clusters, the adjusted Rand index is 0.666, meaning that the two methods show some agreement but do not group all the parishes in the same way. To decide which solution makes more sense, it would also be necessary to look at the agricultural characteristics of each cluster and the parishes included in it.
+Ward with four clusters gives the highest silhouette score in this comparison. The adjusted Rand index for the two methods at k = 4 is 0.666. Before choosing a final solution, it would be useful to examine the parishes and variables that characterise each group.
 
-Full results and plots: [031-cluster-example.ipynb](https://github.com/FilipeRodrigues06/fads-ex-09/blob/main/031-cluster-example.ipynb).
+[Notebook 1 – Cluster analysis](https://github.com/FilipeRodrigues06/fads-ex-09/blob/main/031-cluster-example.ipynb)
 
-## 2. Dimensionality reduction
+## 2. Principal Component Analysis (PCA)
 
-In the second notebook, PCA is applied to the standardised data to reduce the number of variables. Initially, the first two principal components explain 71.55% of the variance. Following the Isolation Forest example, 286 observations are flagged using a contamination parameter of 10%. After excluding these observations, 2,572 parishes remain and the first two components explain 65.32% of the variance of this new dataset.
+PCA was applied to the standardised variables. The first two components explain 71.55% of the variance. Isolation Forest (10% contamination) flags 286 observations, leaving 2,572 parishes. After filtering, two components explain 65.32% of the variance. Seven components are needed to reach 90%.
 
-Seven components would be needed to explain at least 90% of the variance after filtering. Using only two makes it easier to visualise the results, but some information is lost.
+The cluster analysis was then repeated with the first two components and four clusters.
 
-Repeating the clustering with four clusters on the two PCA scores gives:
+| Method | Number of parishes per cluster (in label order) |
+|---|---|
+| K-means | 1,116; 202; 399; 855 |
+| Ward | 1,491; 409; 588; 84 |
 
-- K-means cluster sizes: 0: 1,116, 1: 202, 2: 399, 3: 855.
-- Ward cluster sizes: 0: 1,491, 1: 409, 2: 588, 3: 84.
+The adjusted Rand index is 0.387, so the two methods produce different results even when using the same PCA scores.
 
-The adjusted Rand index is 0.387. The two methods therefore produce different groups, even when using the same two principal components.
+### Testing other parameters
 
-### Parameter experiments
+The table compares two contamination settings and different numbers of components, keeping four clusters throughout.
 
-The analysis was repeated with contamination values of 5% and 10%, using two components, three components and all standardised variables. The number of clusters remained four.
+| Contamination | Parishes | Variables | Variance explained | K-means silhouette | Ward silhouette |
+|---:|---:|---|---:|---:|---:|
+| 5% | 2,715 | 2 PCs | 66.22% | 0.463 | 0.384 |
+| 5% | 2,715 | 3 PCs | 74.91% | 0.401 | 0.348 |
+| 5% | 2,715 | All | 100% | 0.285 | 0.245 |
+| 10% | 2,572 | 2 PCs | 65.32% | 0.460 | 0.327 |
+| 10% | 2,572 | 3 PCs | 74.06% | 0.391 | 0.373 |
+| 10% | 2,572 | All | 100% | 0.269 | 0.237 |
 
-| Contamination | Retained parishes | Feature space | Method | Variance retained | Silhouette |
-|---:|---:|---|---|---:|---:|
-| 5% | 2,715 | PCA 2 | K-means | 66.22% | 0.463 |
-| 5% | 2,715 | PCA 2 | Ward | 66.22% | 0.384 |
-| 5% | 2,715 | PCA 3 | K-means | 74.91% | 0.401 |
-| 5% | 2,715 | PCA 3 | Ward | 74.91% | 0.348 |
-| 5% | 2,715 | Full | K-means | 100.00% | 0.285 |
-| 5% | 2,715 | Full | Ward | 100.00% | 0.245 |
-| 10% | 2,572 | PCA 2 | K-means | 65.32% | 0.460 |
-| 10% | 2,572 | PCA 2 | Ward | 65.32% | 0.327 |
-| 10% | 2,572 | PCA 3 | K-means | 74.06% | 0.391 |
-| 10% | 2,572 | PCA 3 | Ward | 74.06% | 0.373 |
-| 10% | 2,572 | Full | K-means | 100.00% | 0.269 |
-| 10% | 2,572 | Full | Ward | 100.00% | 0.237 |
+Using three components retains more variance than using two. However, the silhouette scores also change. Since the feature spaces are different, these scores alone are not enough to decide which solution is better. The observations removed by Isolation Forest may also represent real differences between parishes rather than errors.
 
-With 10% filtering and two components, K-means has a silhouette score of 0.460, compared with 0.327 for Ward. Using three components explains more variance (74.06%), but the K-means silhouette score decreases to 0.391. This does not necessarily mean that using two components is better, since the distances are calculated in different spaces. It is also important to remember that unusual parishes may reflect real agricultural differences and not errors in the dataset.
-
-Full results and plots: [032-pca-example.ipynb](https://github.com/FilipeRodrigues06/fads-ex-09/blob/main/032-pca-example.ipynb).
+[Notebook 2 – PCA](https://github.com/FilipeRodrigues06/fads-ex-09/blob/main/032-pca-example.ipynb)
 
 ## 3. Conclusion
 
-The main conclusion from this exercise is that the groups obtained depend on the method used, the scale of the variables and the parameters chosen. PCA helps simplify the analysis when several variables are involved, but it does not retain all the original information. From a geographical perspective, a possible next step would be to map the clusters in QGIS and see whether the groups correspond to particular agricultural regions. This was not part of the exercise, but it would help interpret the results.
+The exercise shows how the choice of method, standardisation and number of clusters can affect the results. PCA is useful for simplifying the analysis, although some information is lost. A possible next step would be to map the clusters in QGIS to see if the groups have a geographical pattern and how they relate to agriculture in different parts of Portugal.
 
-## Source and reproducibility
+## Sources and notes
 
-- [Lecturer's exercise instructions](https://github.com/isa-ulisboa/greends-fads-exercises/blob/main/fads_ex_09_unsupervised_learning.md)
-- [Original notebooks and census data](https://github.com/isa-ulisboa/greends-fads-jupyter/tree/main/example03-cluster), source commit 118c6a4687b5eb32af86e81a2c8532db3484b9fa.
-- Dataset: `raw-data/data_agric_census_freg.csv`.
+- [Exercise 9 instructions](https://github.com/isa-ulisboa/greends-fads-exercises/blob/main/fads_ex_09_unsupervised_learning.md)
+- [Original notebooks and data](https://github.com/isa-ulisboa/greends-fads-jupyter/tree/118c6a4687b5eb32af86e81a2c8532db3484b9fa/example03-cluster)
+- Data file: `raw-data/data_agric_census_freg.csv`.
 
-Both notebooks follow the lecturer's examples, with the missing plots completed and some additional parameter tests. A fixed random seed and a defined number of K-means initialisations were used so that the results can be reproduced. A sample of 700 records was used only for the scatterplot matrix. The initial clustering uses all 2,858 mainland parishes; the PCA experiments also consider the filtered datasets described above. Both notebooks include the outputs.
+The notebooks include the additional plots and parameter tests. A fixed random seed and a defined number of K-means initialisations allow the results to be reproduced. The scatterplot matrix uses a sample of 700 records for visualisation only; the initial mainland cluster analysis uses all 2,858 records.
